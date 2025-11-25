@@ -1,39 +1,30 @@
 "use client";
 
-import React from "react";
-import { Range } from "../../components/Range/Range.js";
-import { fetchFixedRange } from "../../services/rangeFixed.js";
+import React, { useEffect, useState } from "react";
+import { Range } from "../../components/Range/Range";
+import { fetchFixedRange, FixedRangeResponse } from "../../services/rangeFixed";
 
 export default function Exercise2Page() {
-  const [loading, setLoading] = React.useState(true);
-  const [values, setValues] = React.useState<number[]>([]);
+  const [rangeData, setRangeData] = useState<FixedRangeResponse | null>(null);
 
-  React.useEffect(() => {
-    fetchFixedRange().then((data) => {
-      setValues(data.rangeValues);
-      setLoading(false);
-    });
+  useEffect(() => {
+    fetchFixedRange().then(setRangeData);
   }, []);
 
-  if (loading) return <p>Loading fixed values...</p>;
+  if (!rangeData) {
+    return <p>Loading fixed range...</p>;
+  }
 
   return (
-    <section>
-      <h2>Exercise 2 — Fixed Values Range</h2>
-      <p>Drag the handles to select fixed currency values.</p>
-      {values.length > 0 && (
-        <Range
-          mode="fixed"
-          values={values}
-          initialMin={values[0] ?? 0}
-          initialMax={values[values.length - 1] ?? 0}
-          onChange={(lo, hi) => {
-            console.log("Fixed range changed:", lo, hi);
-          }}
-        />
-      )}
-    </section>
+    <div style={{ padding: "2rem" }}>
+      <h1>Exercise 2: Fixed Values Range</h1>
+      <Range
+        mode="fixed"
+        values={rangeData.rangeValues}
+        initialMin={rangeData.rangeValues[0]}
+        initialMax={rangeData.rangeValues[rangeData.rangeValues.length - 1]}
+        onChange={(min, max) => console.log("Range changed:", min, max)}
+      />
+    </div>
   );
 }
-
-

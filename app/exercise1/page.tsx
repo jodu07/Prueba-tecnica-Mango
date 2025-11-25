@@ -1,40 +1,34 @@
 "use client";
 
-import React from "react";
-import { Range } from "../../components/Range/Range.js";
-import { fetchNormalRange } from "../../services/rangeNormal.js";
+import React, { useEffect, useState } from "react";
+import { Range } from "../../components/Range/Range";
+import {
+  fetchNormalRange,
+  NormalRangeResponse,
+} from "../../services/rangeNormal";
 
 export default function Exercise1Page() {
-  const [loading, setLoading] = React.useState(true);
-  const [range, setRange] = React.useState<{ min: number; max: number } | null>(
-    null
-  );
+  const [rangeData, setRangeData] = useState<NormalRangeResponse | null>(null);
 
-  React.useEffect(() => {
-    fetchNormalRange().then((data) => {
-      setRange(data);
-      setLoading(false);
-    });
+  useEffect(() => {
+    fetchNormalRange().then(setRangeData);
   }, []);
 
-  if (loading) return <p>Loading range...</p>;
+  if (!rangeData) {
+    return <p>Loading normal range...</p>;
+  }
 
   return (
-    <section>
-      <h2>Exercise 1 — Normal Range</h2>
-      <p>Drag the handles or edit the min/max values directly.</p>
-      {range && (
-        <Range
-          mode="normal"
-          min={range.min}
-          max={range.max}
-          initialMin={range.min}
-          initialMax={range.max}
-          onChange={(lo, hi) => {
-            console.log("Normal range changed:", lo, hi);
-          }}
-        />
-      )}
-    </section>
+    <div style={{ padding: "2rem" }}>
+      <h1>Exercise 1: Normal Range</h1>
+      <Range
+        mode="normal"
+        min={rangeData.min}
+        max={rangeData.max}
+        initialMin={rangeData.min}
+        initialMax={rangeData.max}
+        onChange={(min, max) => console.log("Range changed:", min, max)}
+      />
+    </div>
   );
 }
